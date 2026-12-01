@@ -31,14 +31,19 @@ def get_exchange_rate_assessment(from_currency: str, to_currency: str) -> str:
     data = response.json()
     rate = data.get("rate")
 
+    if not isinstance(rate, (int, float)):
+        raise ValueError("Ungültiger Kurs")
+
+    if rate < 0.0: 
+        raise ValueError("Ungültiger Kurs")
+    
     if rate < 0.90:
         return "sehr ungünstig"
-    elif rate < 1.00:
+    elif rate <= 0.99:
         return "ungünstig"
-    elif rate < 1.10:
+    elif rate <= 1.09:
         return "fair"
-    elif rate < 1.20:
+    elif rate <= 1.19:
         return "günstig"
     else:
         return "sehr günstig"
-    pass

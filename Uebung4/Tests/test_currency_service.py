@@ -39,10 +39,9 @@ class TestCurrencyService:
     """
     Tests für Currency-API Service
     """
-
     # TDD-Zyklus 1: RED von RTRE
     # TDD-Zyklus 1: GREEN von RTRE
-    # TDD-Zyklus 1: REFACTOR von RTRE
+    # TDD-Zyklus 1: REFACTOR von JYBS
     def test_fair_rate(self):
         """Kurs 1.05 -> fair"""
         with patch("requests.get") as mock_get:
@@ -52,47 +51,67 @@ class TestCurrencyService:
 
             assert result == "fair"
 
-    # TDD-Zyklus 2: RED von RTRE
+    # TDD-Zyklus 2: RED von JYBS
     # TDD-Zyklus 2: GREEN von RTRE
-    # TDD-Zyklus 2: REFACTOR von RTRE
+    # TDD-Zyklus 2: REFACTOR von JYBS
     def test_sehr_unguenstig(self):
-        """Kurs 0.85 -> sehr ungünstig"""
+        """Kurs bis 0.89 -> sehr ungünstig"""
         with patch("requests.get") as mock_get:
-            mock_get.return_value.json.return_value = {"rate": 0.85}
-
+            mock_get.return_value.json.return_value = {"rate": 0.89}
+        
             result = get_exchange_rate_assessment("EUR", "GBP")
-
+        
             assert result == "sehr ungünstig"
 
-    # TDD-Zyklus 3: RED von RTRE
+    # TDD-Zyklus 3: RED von JYBS
     # TDD-Zyklus 3: GREEN von RTRE
-    # TDD-Zyklus 3: REFACTOR von RTRE
+    # TDD-Zyklus 3: REFACTOR von JYBS
     def test_unguenstig(self):
-        """Kurs 0.95 -> ungünstig"""
+        """Kurs von 0.90 bis 0.99 -> ungünstig"""
         with patch("requests.get") as mock_get:
-            mock_get.return_value.json.return_value = {"rate": 0.95}
+            mock_get.return_value.json.return_value = {"rate": 0.90}
 
             result = get_exchange_rate_assessment("EUR", "GBP")
 
             assert result == "ungünstig"
 
+        with patch("requests.get") as mock_get:
+            mock_get.return_value.json.return_value = {"rate": 0.99}
+        
+            result = get_exchange_rate_assessment("EUR", "GBP")
+        
+            assert result == "ungünstig"
+
     # TDD-Zyklus 4: RED von RTRE
     # TDD-Zyklus 4: GREEN von RTRE
-    # TDD-Zyklus 4: REFACTOR von RTRE
+    # TDD-Zyklus 4: REFACTOR von JYBS
     def test_guenstig(self):
-        """Kurs 1.15 -> günstig"""
+        """Kurs von 1.10 bis 1.19 -> günstig"""
         with patch("requests.get") as mock_get:
             mock_get.return_value.json.return_value = {"rate": 1.15}
 
             result = get_exchange_rate_assessment("USD", "EUR")
 
             assert result == "günstig"
+        with patch("requests.get") as mock_get:
+                    mock_get.return_value.json.return_value = {"rate": 1.19}
+        
+                    result = get_exchange_rate_assessment("USD", "EUR")
+        
+                    assert result == "günstig"
 
-    # TDD-Zyklus 5: RED von RTRE
+    # TDD-Zyklus 5: RED von JYBS
     # TDD-Zyklus 5: GREEN von RTRE
     # TDD-Zyklus 5: REFACTOR von RTRE
     def test_sehr_guenstig(self):
-        """Kurs 1.25 -> sehr günstig"""
+        """Kurs ab 1.20 -> sehr günstig"""
+        with patch("requests.get") as mock_get:
+                    mock_get.return_value.json.return_value = {"rate": 1.20}
+        
+                    result = get_exchange_rate_assessment("USD", "EUR")
+        
+                    assert result == "sehr günstig"
+
         with patch("requests.get") as mock_get:
             mock_get.return_value.json.return_value = {"rate": 1.25}
 
@@ -114,3 +133,21 @@ class TestCurrencyService:
                 "https://api.exchangerate.com/convert?from=EUR&to=USD",
                 timeout=5,
             )
+
+    # TDD-Zyklus 7: RED von JYBS
+    # TDD-Zyklus 7: GREEN von JYBS
+    # TDD-Zyklus 7: REFACTOR von JYBS
+    def test_ungueltiger_kurs(self):
+        """Prüft, ob rate eine gültige Zahl enthält: positiver int oder float benötigt"""
+        with patch("requests.get") as mock_get:
+            mock_get.return_value.json.return_value = {"rate": "abc"}
+            
+            with pytest.raises(ValueError):
+                get_exchange_rate_assessment("EUR", "USD")
+
+        with patch("requests.get") as mock_get:
+            mock_get.return_value.json.return_value = {"rate": (-1.5)}
+                    
+            with pytest.raises(ValueError):
+                get_exchange_rate_assessment("EUR", "USD")
+        
