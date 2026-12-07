@@ -1,3 +1,6 @@
+# TNSS
+# NOVE
+
 """
 TDD-Template für Weather-API Service
 ====================================
@@ -82,5 +85,5 @@ class TestWeatherService:
             mock_get.return_value.json.return_value = {
                 "temperature": temperature}
 
-            with pytest.raises(ValueError, match="Ungueltige Temperatur"):
+            with pytest.raises(ValueError, match="Ungültige Temperatur"):
                 get_weather_category("Berlin")
